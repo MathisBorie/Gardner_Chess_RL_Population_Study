@@ -12,6 +12,8 @@ SP, SP_SAUV, POP_STAB, AIDES_SP… Ce module est la seule table de correspondanc
     'AIDES_SP_b8M_s3_gpu'
     >>> agent_rapport("C_STAB_s2@8M+M32x8")
     'POP_STAB_s2@8M+M32x8'
+    >>> fiche_agent("B_s2@1M")["population"], fiche_agent("pgx")["population"]
+    ('SP_SAUV', None)
 """
 import re
 
@@ -36,6 +38,19 @@ ESSAIS = {
 NOM = {**POPULATIONS, **ESSAIS}
 CODE = {v: k for k, v in NOM.items()}
 assert len(CODE) == len(NOM)
+
+# description courte de chaque population, telle que le rapport la présente (site, appli, légendes)
+DESCRIPTION = {
+    "SP": "self-play",
+    "SP_SAUV": "self-play + 16 sauvegardes de l'agent",
+    "POP": "population de 4 membres",
+    "POP_STAB": "population de 4 stabilisée (MB, PBT, ADAPT, MOY)",
+    "AIDES": "un principal + 3 aides, sauvegardes",
+    "AIDES_NEUFS": "comme AIDES, aides repartant de zéro",
+    "AIDES_2": "comme AIDES, avec 2 aides",
+    "AIDES_SP": "comme AIDES, sans les sauvegardes",
+    "AIDES_SEULS": "le principal ne joue que contre ses aides",
+}
 
 # suffixes d'algorithme ou de réglage ajoutés au nom de la population (gardés tels quels)
 ALGORITHMES = {"": "PPO", "_AZ": "AlphaZero", "_NC": "PPO sans clip", "_A2C": "A2C", "_A2C_ENT": "A2C, entropie 0,05"}
@@ -84,6 +99,17 @@ def agent_rapport(nom):
     """Joueur du tournoi : 'C_STAB_s2@8M+M32x8' -> 'POP_STAB_s2@8M+M32x8' (références inchangées : 'pgx', 'glouton'…)."""
     m = _AGENT.match(nom)
     return f"{rapport(m['var'])}_s{m['graine']}@{m['reste']}" if m else nom
+
+
+def fiche_agent(nom):
+    """Joueur du tournoi -> ce qu'on affiche : 'C_STAB_s2@8M' -> population POP_STAB, graine 2, budget 8M, description.
+
+    Les références (« pgx », « glouton »…) n'ont pas de population (None)."""
+    m = _AGENT.match(nom)
+    if not m:
+        return dict(population=None, graine=None, budget=None, description=None)
+    pop = rapport(m["var"])
+    return dict(population=pop, graine=int(m["graine"]), budget=m["reste"], description=DESCRIPTION.get(pop))
 
 
 def population_et_algorithme(var):

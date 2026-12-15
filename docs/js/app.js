@@ -138,25 +138,24 @@ document.querySelectorAll("#promo button").forEach(b => b.onclick = () => {
 });
 
 // ------------------------------------------------------------------ classement : choix de l'adversaire
-const DESCRIPTION = { A: "self-play", B: "self-play + anciennes versions", C: "population de 4",
-  C_STAB: "population stabilisée", PRINC: "principal + aides", PRINCN: "principal + aides neufs",
-  PRINC2: "principal + 2 aides", PRINC_SP: "principal + aides, self-play", PRINC_AIDES: "principal contre ses aides" };
 let ENTREES = [], choix = null;
 
-// une entrée par (version, budget, réflexion) dont l'Elo a été mesuré, avec la meilleure graine
+// une entrée par (population, budget, réflexion) dont l'Elo a été mesuré, avec la meilleure graine ;
+// population et description : noms du rapport (agents.json, écrit par jouer/export_web/exporter.py depuis outils/noms.py)
 function construireEntrees() {
   const meilleure = new Map();
   for (const a of AGENTS) {
     for (const [r, elo] of [["", a.elo], ...Object.entries(a.elo_mcts || {})]) {
       if (elo === undefined || elo === null) continue;
-      const m = a.nom.match(/^(.*)_s\d+@(\d+M)$/), cle = (m ? m[1] + "@" + m[2] : a.nom) + "|" + r;
-      if (!meilleure.has(cle) || elo > meilleure.get(cle).elo) meilleure.set(cle, { agent: a, recherche: r, elo, m });
+      const cle = (a.population ? a.population + "@" + a.budget : a.nom) + "|" + r;
+      if (!meilleure.has(cle) || elo > meilleure.get(cle).elo) meilleure.set(cle, { agent: a, recherche: r, elo });
     }
   }
   ENTREES = [...meilleure.values()].map(e => {
     const reflexion = e.recherche ? "réflexion " + e.recherche.replace("x", " / ") : "sans réflexion";
-    const nom = e.m ? e.m[1] + (e.m[2] === "8M" ? "" : ` (${e.m[2].replace("M", " M")})`) : "AlphaZero de Pgx";
-    const quoi = e.m ? DESCRIPTION[e.m[1]] || "" : "modèle de référence";
+    const a = e.agent;
+    const nom = a.population ? a.population + (a.budget === "8M" ? "" : ` (${a.budget.replace("M", " M")})`) : "AlphaZero de Pgx";
+    const quoi = a.population ? a.description || "" : "modèle de référence";
     return { ...e, nom, detail: reflexion, quoi };
   }).sort((x, y) => y.elo - x.elo);
 }

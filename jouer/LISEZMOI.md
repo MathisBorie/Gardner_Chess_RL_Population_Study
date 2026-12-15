@@ -27,13 +27,13 @@ Le navigateur s'ouvre sur http://localhost:8000 (sinon, ouvre l'adresse à la ma
 
 ## Les agents
 
-`agents/catalogue.json` : pour chaque version à 8M, les graines qui sont les meilleures pour au moins un réglage de réflexion (Elo du dernier tournoi), plus B s2 à 1M, 2M et 4M
+`agents/catalogue.json` : pour chaque version à 8M, les graines qui sont les meilleures pour au moins un réglage de réflexion (Elo du dernier tournoi), plus SP_SAUV graine 2 à 1M, 2M et 4M
 pour avoir une échelle de difficulté. Poids en float16 (≈ 2 Mo par agent).
 
 « Réflexion de l'IA » : recherche MCTS (Gumbel MuZero, `mctx`) avant chaque coup, comme dans le dernier tournoi.
 n = simulations (positions regardées), m = coups candidats à la racine.
 
-| Réflexion | A | B | C_STAB | PRINC_SP | Pgx |
+| Réflexion | SP | SP_SAUV | POP_STAB | AIDES_SP | Pgx |
 |---|---|---|---|---|---|
 | aucune (réseau seul) | 602 (s0) | 607 (s2) | 539 (s3) | 566 (s0) | 558 |
 | n=8, m=8 | 665 (s0) | 651 (s1) | 633 (s2) | 669 (s0) | 751 |

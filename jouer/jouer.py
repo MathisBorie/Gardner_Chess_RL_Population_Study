@@ -25,7 +25,7 @@ import jax.numpy as jnp
 import numpy as np
 from pgx._src.gardner_chess_utils import TO_MAP
 
-from outils import agents
+from outils import agents, noms
 from outils.jeu import env
 from outils.recherche import fonction_recurrente
 
@@ -262,7 +262,7 @@ class Gestion(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(b)
         elif self.path == "/api/agents":
-            ag = [dict(nom=n, elo=c["elo"], elo_mcts=c.get("elo_mcts", {}))
+            ag = [dict(nom=n, **noms.fiche_agent(n), elo=c["elo"], elo_mcts=c.get("elo_mcts", {}))
                   for n, c in sorted(CATALOGUE.items(), key=lambda kv: -kv[1]["elo"])
                   if n != "pgx" or pgx_disponible()]
             self._json(dict(agents=ag, mctx=mctx_disponible(), mctx_erreur=mctx_erreur(),

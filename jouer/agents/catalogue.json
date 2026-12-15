@@ -1,6 +1,6 @@
 {
  "B_s2@8M": {
-  "fichier": "B_s2_8M.pkl.gz",
+  "fichier": "SP_SAUV_s2_8M.pkl.gz",
   "elo": 607,
   "elo_mcts": {
    "8x8": 649,
@@ -10,7 +10,7 @@
   }
  },
  "A_s0@8M": {
-  "fichier": "A_s0_8M.pkl.gz",
+  "fichier": "SP_s0_8M.pkl.gz",
   "elo": 602,
   "elo_mcts": {
    "8x8": 665,
@@ -20,7 +20,7 @@
   }
  },
  "B_s1@8M": {
-  "fichier": "B_s1_8M.pkl.gz",
+  "fichier": "SP_SAUV_s1_8M.pkl.gz",
   "elo": 595,
   "elo_mcts": {
    "8x8": 651,
@@ -30,7 +30,7 @@
   }
  },
  "B_s3@8M": {
-  "fichier": "B_s3_8M.pkl.gz",
+  "fichier": "SP_SAUV_s3_8M.pkl.gz",
   "elo": 595,
   "elo_mcts": {
    "8x8": 641,
@@ -40,15 +40,15 @@
   }
  },
  "PRINC_s1@8M": {
-  "fichier": "PRINC_s1_8M.pkl.gz",
+  "fichier": "AIDES_s1_8M.pkl.gz",
   "elo": 590
  },
  "PRINCN_s1@8M": {
-  "fichier": "PRINCN_s1_8M.pkl.gz",
+  "fichier": "AIDES_NEUFS_s1_8M.pkl.gz",
   "elo": 572
  },
  "PRINC_SP_s0@8M": {
-  "fichier": "PRINC_SP_s0_8M.pkl.gz",
+  "fichier": "AIDES_SP_s0_8M.pkl.gz",
   "elo": 566,
   "elo_mcts": {
    "8x8": 669,
@@ -58,7 +58,7 @@
   }
  },
  "PRINC_SP_s3@8M": {
-  "fichier": "PRINC_SP_s3_8M.pkl.gz",
+  "fichier": "AIDES_SP_s3_8M.pkl.gz",
   "elo": 563,
   "elo_mcts": {
    "8x8": 653,
@@ -68,11 +68,11 @@
   }
  },
  "PRINC2_s1@8M": {
-  "fichier": "PRINC2_s1_8M.pkl.gz",
+  "fichier": "AIDES_2_s1_8M.pkl.gz",
   "elo": 561
  },
  "C_STAB_s3@8M": {
-  "fichier": "C_STAB_s3_8M.pkl.gz",
+  "fichier": "POP_STAB_s3_8M.pkl.gz",
   "elo": 539,
   "elo_mcts": {
    "8x8": 585,
@@ -82,7 +82,7 @@
   }
  },
  "C_STAB_s2@8M": {
-  "fichier": "C_STAB_s2_8M.pkl.gz",
+  "fichier": "POP_STAB_s2_8M.pkl.gz",
   "elo": 535,
   "elo_mcts": {
    "8x8": 633,
@@ -92,23 +92,23 @@
   }
  },
  "B_s2@4M": {
-  "fichier": "B_s2_4M.pkl.gz",
+  "fichier": "SP_SAUV_s2_4M.pkl.gz",
   "elo": 436
  },
  "PRINC_AIDES_s2@8M": {
-  "fichier": "PRINC_AIDES_s2_8M.pkl.gz",
+  "fichier": "AIDES_SEULS_s2_8M.pkl.gz",
   "elo": 430
  },
  "B_s2@2M": {
-  "fichier": "B_s2_2M.pkl.gz",
+  "fichier": "SP_SAUV_s2_2M.pkl.gz",
   "elo": 359
  },
  "C_s0@8M": {
-  "fichier": "C_s0_8M.pkl.gz",
+  "fichier": "POP_s0_8M.pkl.gz",
   "elo": 297
  },
  "B_s2@1M": {
-  "fichier": "B_s2_1M.pkl.gz",
+  "fichier": "SP_SAUV_s2_1M.pkl.gz",
   "elo": 279
  },
  "pgx": {

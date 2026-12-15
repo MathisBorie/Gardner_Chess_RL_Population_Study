@@ -16,6 +16,7 @@ import pickle
 import numpy as np
 
 from outils import agents
+from outils import noms
 from outils.chemins import BASELINES, DOCS
 EPS_BN = 1e-5                                    # hk.BatchNorm, valeur par défaut
 
@@ -95,7 +96,7 @@ def main():
     catalogue = agents.catalogue()
     sortie = []
     for nom, c in catalogue.items():
-        ident = nom.replace("@", "_")
+        ident = noms.agent_rapport(nom).replace("@", "_")          # fichier de poids au nom du rapport
         if nom == "pgx":
             if not pathlib.Path(a.pgx).exists():
                 print(f"pgx ignoré : {a.pgx} introuvable")
@@ -106,7 +107,7 @@ def main():
             t, arch = tenseurs_ppo(agents.parametres(nom))
             dtype = "f16"
         formes = ecrire(ident, t, np.float16 if dtype == "f16" else np.float32)
-        sortie.append(dict(nom=nom, id=ident, elo=c["elo"], elo_mcts=c.get("elo_mcts", {}), fichier=f"poids/{ident}.bin",
+        sortie.append(dict(nom=nom, **noms.fiche_agent(nom), id=ident, elo=c["elo"], elo_mcts=c.get("elo_mcts", {}), fichier=f"poids/{ident}.bin",
                            dtype=dtype, tenseurs=formes, **arch))
         print(f"{nom:22s} {arch['arch']:7s} {dtype}  {(DOCS / 'poids' / (ident + '.bin')).stat().st_size / 1e6:.1f} Mo")
     sortie.sort(key=lambda d: -d["elo"])

@@ -40,8 +40,8 @@ Résultat actuel :
 | Partie | Références | Résultat |
 |---|---|---|
 | Règles | 140 parties aléatoires, 10 681 positions (mats, répétitions, matériel insuffisant ou pat, 100 et 256 demi-coups, 44 promotions, 134 sous-promotions) | observation (CRC32 des 2 875 float32), coups légaux, fin et gain : **0 différence** |
-| Réseau | 40 positions × A_s0, C_STAB_s2, Pgx | écart max $2 \cdot 10^{-5}$ sur logits et valeur (arrondi float32) |
-| Recherche | 20 positions × A_s0, Pgx × (8,8), (16,8), (32,16), (32,8), avec `gumbel_scale = 0` | **même coup et mêmes visites 160/160**, écart max sur $\pi'$ $1{,}4 \cdot 10^{-6}$ |
+| Réseau | 40 positions × SP graine 0 (`A_s0`), POP_STAB graine 2 (`C_STAB_s2`), Pgx | écart max $2 \cdot 10^{-5}$ sur logits et valeur (arrondi float32) |
+| Recherche | 20 positions × SP graine 0 (`A_s0`), Pgx × (8,8), (16,8), (32,16), (32,8), avec `gumbel_scale = 0` | **même coup et mêmes visites 160/160**, écart max sur $\pi'$ $1{,}4 \cdot 10^{-6}$ |
 
 Pour régénérer les références (pgx 2.6.0, jax, flax, mctx et dm-haiku nécessaires) :
 
