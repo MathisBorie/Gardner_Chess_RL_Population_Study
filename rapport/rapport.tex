@@ -539,8 +539,9 @@ pourrait rendre les agents moins exploitables.
 
 \paragraph{Reproductibilité.} Le code, les journaux d'entraînement, les résultats bruts des tournois et les
 scripts des figures sont publics : \depot. Un run se lance par
-\begin{center}\small\texttt{python experiences/ligue.py train --var B --budget 8e6 --graine 0 --out runs/B\_s0}\end{center}
-les tournois par \texttt{experiences/tournoi\_elo.py}, et les figures par \texttt{rapport/figures.py}. On peut
+\begin{center}\small\texttt{python -m outils.ligue train --var B --budget 8e6 --graine 0 --out runs/B\_s0}\end{center}
+(\texttt{B} est le nom de \V{SP\_SAUV} dans le code ; la correspondance est dans \texttt{outils/noms.py}),
+les tournois par \texttt{outils/tournoi\_elo.py}, et les figures par \texttt{rapport/figures.py}. On peut
 jouer contre nos agents, avec ou sans recherche, sur
 \url{https://mathisborie.github.io/Gardner_Chess_RL_Population_Study/}.
 

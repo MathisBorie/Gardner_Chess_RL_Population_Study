@@ -1,6 +1,6 @@
 > Note historique (passation de la campagne Kaggle). Les chemins cités sont ceux d'avant la réorganisation :
 > `experiences/ligue.py` → `outils/ligue.py`, `experiences/kaggle/` → `essais_preliminaires/campagne_cpu/`,
-> `experiences/runs_kaggle/<noyau>/` → `essais_preliminaires/campagne_cpu/resultats/<noyau>/` (voir `REORGANISATION.md`).
+> `experiences/runs_kaggle/<noyau>/` → `essais_preliminaires/campagne_cpu/resultats/<noyau>/` (voir `notes/reorganisation_zakaria.md`) ; le pilote et `etat.json` sont maintenant dans `calcul/kaggle/`.
 
 # Passation : campagne Kaggle « variantes de tournoi » (jusqu'à dimanche matin)
 
