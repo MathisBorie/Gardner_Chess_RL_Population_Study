@@ -1,10 +1,10 @@
-"""Pilote Kaggle : file de tâches -> noyaux Kaggle CPU (scripts privés) -> sorties rapatriées dans 2_campagne_cpu/resultats/.
+"""Pilote Kaggle : file de tâches -> noyaux Kaggle (scripts privés) -> sorties rapatriées (dossier_noyau).
 
 Une tâche = un entraînement outils/ligue.py (variante, graine, budget), suivi dans le même noyau de l'exploiteur du représentant
 (budget X) et des ancres (aléatoire, glouton, modèle Pgx). Plusieurs tâches par noyau, dans la limite de ~11 h.
 Le noyau reçoit le paquet outils/ (archive zip en base64) et lance python -m outils.ligue.
 
-    python 2_campagne_cpu/pilote.py ajouter --var HOF --graines 0 1 2 [--budget 6e6] [--prio 1]
+    python calcul/kaggle/pilote.py ajouter --var HOF --graines 0 1 2 [--budget 6e6] [--prio 1]
     python pilote.py etat
     python pilote.py suivre [--max 5]          # boucle : pousse, surveille, rapatrie (à lancer en arrière-plan)
 """
@@ -18,10 +18,13 @@ import sys
 import time
 from pathlib import Path
 
-from outils.chemins import CAMPAGNE_CPU, OUTILS
+from outils import noms
+from outils.chemins import ALPHAZERO, CAMPAGNE_CPU, KAGGLE, OUTILS, TOURNOI
 
-ETAT = CAMPAGNE_CPU / "etat.json"
-SORTIES = CAMPAGNE_CPU / "resultats"     # les noyaux GPU déjà faits (ligue-059, 060) sont dans 3_versions_gpu/resultats/kaggle_gpu
+ETAT = KAGGLE / "etat.json"
+SORTIES = CAMPAGNE_CPU / "resultats"     # noyaux de la campagne CPU (ligue-002 à 068)
+# ailleurs : ligue-059/060 (runs PPO rangés dans ppo/<population>/, bilans dans calcul/kaggle/noyaux/),
+# ligue-071 à 074 (alphazero/convergence_32M_64M/), place-*/trou-* (tournoi/placements/)
 TRAVAIL = Path(os.environ.get("TRAVAIL_PILOTE", "/tmp/pilote_kaggle"))
 UTILISATEUR = "mathisborie"
 DATASET = f"{UTILISATEUR}/gardner-pgx-baseline"
@@ -290,14 +293,29 @@ def depuis_logs(slug, d):
     return (d / "bilan.json").exists()
 
 
+def dossier_noyau(slug):
+    """Dossier local des sorties d'un noyau : là où il est rangé s'il existe, sinon selon son préfixe."""
+    for d in (SORTIES, KAGGLE / "noyaux", ALPHAZERO / "convergence_32M_64M", TOURNOI / "placements"):
+        if (d / slug).exists():
+            return d / slug
+    return (TOURNOI / "placements" if slug.startswith(("place-", "trou-")) else SORTIES) / slug
+
+
+def noms_du_rapport(d):
+    """Renomme les dossiers de runs rapatriés (nom de code) avec les noms du rapport : A_b6M_s0 -> SP_b6M_s0."""
+    for p in sorted(d.iterdir()):
+        if p.is_dir() and noms.run_rapport(p.name) != p.name:
+            p.rename(p.with_name(noms.run_rapport(p.name)))
+
+
 def rapatrier(slug):
-    d = SORTIES / slug
+    d = dossier_noyau(slug)
     d.mkdir(parents=True, exist_ok=True)
     r = subprocess.run(["kaggle", "kernels", "output", f"{UTILISATEUR}/{slug}", "-p", str(d), "-o"],
                        capture_output=True, text=True)
-    if r.returncode == 0 and (d / "bilan.json").exists():
-        return True
-    return depuis_logs(slug, d)
+    ok = (r.returncode == 0 and (d / "bilan.json").exists()) or depuis_logs(slug, d)
+    noms_du_rapport(d)
+    return ok
 
 
 def lots(file, budget_min=LIMITE_MIN - 30, acc="cpu"):
@@ -330,7 +348,7 @@ def cmd_suivre(a):
                     k["essais"] = k.get("essais", 0) + 1
                     print(time.strftime("%H:%M"), slug, s, "rapatriement reporté", flush=True)
                     continue
-                bil = SORTIES / slug / "bilan.json"
+                bil = dossier_noyau(slug) / "bilan.json"
                 faits = {b["id"]: b["statut"] for b in json.loads(bil.read_text())} if bil.exists() else {}
                 for t in e["file"]:
                     if t.get("noyau") == slug and t["statut"] == "lancee":

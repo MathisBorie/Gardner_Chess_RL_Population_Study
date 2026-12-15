@@ -1,7 +1,7 @@
 """Recherche Gumbel MuZero (mctx) avec le vrai simulateur Pgx : fonction récurrente commune.
 
-Utilisée par le tournoi (outils/tournoi_elo.py), l'appli (7_jouer/jouer.py) et les références du site
-(7_jouer/export_web/tests/generer_references.py).
+Utilisée par le tournoi (outils/tournoi_elo.py), l'appli (jouer/jouer.py) et les références du site
+(jouer/export_web/tests/generer_references.py).
 """
 import jax.numpy as jnp
 

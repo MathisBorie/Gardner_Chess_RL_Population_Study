@@ -1,6 +1,6 @@
 """Données de la page « courbes de convergence » à partir des sorties rapatriées (dossiers resultats/, voir outils.chemins.taches).
 
-    python 2_campagne_cpu/courbes_dash.py   # écrit rapport_intermediaire/dash/courbes.json et finaux.json
+    python essais_preliminaires/campagne_cpu/courbes_dash.py   # écrit rapport_intermediaire/dash/courbes.json et finaux.json
 
 courbes.json : une ligne par (run, mesure, point) pour l'agent représentant du run :
   - glouton, aleatoire : taux de victoire en évaluation (128 parties, température 0,5), tous les 1 M coups ;

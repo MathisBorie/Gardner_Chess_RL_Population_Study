@@ -1,6 +1,6 @@
 """Bilan (taux de victoire) des tâches rapatriées (<partie>/resultats/…/<tâche>/, voir outils.chemins.taches) : ancres, exploiteur, tournoi croisé.
 
-    python 2_campagne_cpu/bilan.py        # tableau par variante (moyenne ± écart-type sur les graines)
+    python essais_preliminaires/campagne_cpu/bilan.py        # tableau par variante (moyenne ± écart-type sur les graines)
     python bilan.py --croise croise.json  # ajoute le score moyen au tournoi croisé (fichier de ligue.py eval --croise)
 """
 import argparse
@@ -10,7 +10,7 @@ from collections import defaultdict
 
 import numpy as np
 
-from outils.chemins import CAMPAGNE_CPU, taches as fichiers_taches
+from outils.chemins import CAMPAGNE_CPU, nom_code, taches as fichiers_taches
 
 
 def taches():
@@ -22,7 +22,7 @@ def taches():
             continue
         x = os.path.join(d, "X", "resultat.json")
         a = os.path.join(d, "ancres.json")
-        ligne = dict(id=os.path.basename(d), dossier=d, var=r["variante"] + ("_gpu" if d.endswith("_gpu") else ""), graine=r["graine"], budget=r["budget"],
+        ligne = dict(id=nom_code(d), dossier=d, var=r["variante"] + ("_gpu" if d.endswith("_gpu") else ""), graine=r["graine"], budget=r["budget"],
                      minutes=r["minutes"], debit=r.get("debit"))
         if os.path.exists(a):
             an = json.load(open(a))["ancres"]

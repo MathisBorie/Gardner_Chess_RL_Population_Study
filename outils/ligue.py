@@ -1,6 +1,6 @@
 """Ligue : variantes de tournoi pour PPO sur le minichess de Gardner, à budget total égal (demi-coups simulés).
 
-Généralise 1_mini_etude/mini_tournoi.py. Une « banque » de paramètres contient les apprenants (indices 0..L-1), un pool de copies gelées
+Généralise essais_preliminaires/mini_etude/mini_tournoi.py. Une « banque » de paramètres contient les apprenants (indices 0..L-1), un pool de copies gelées
 (indices L..L+P-1) et, si besoin, le modèle AlphaZero de Pgx (indice L+P, blocs fixes à la fin). Les 512 parties sont groupées
 en 16 blocs de 32 ; chaque bloc oppose deux entrées de la banque, tirées à chaque itération par l'appariement de la variante.
 Chaque apprenant n'apprend que de ses coups (GAE par siège, comme dans mini_tournoi.py).

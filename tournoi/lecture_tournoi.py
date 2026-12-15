@@ -1,8 +1,8 @@
-"""Rapatrie les fichiers du tournoi Elo (volume Modal « gardner-runs », dossier tournoi/) dans 4_tournoi_elo/resultats/.
+"""Rapatrie les fichiers du tournoi Elo (volume Modal « gardner-runs », dossier tournoi/) dans tournoi/resultats/.
 
 App séparée de gardner-ligue : on peut la déployer pendant que le tournoi tourne sans toucher aux fonctions en cours.
 
-    python3 4_tournoi_elo/lecture_tournoi.py   # resultats.json (toutes les rencontres brutes), elo.json, etat.json
+    python3 tournoi/lecture_tournoi.py   # resultats.json (toutes les rencontres brutes), elo.json, etat.json
 """
 import base64
 import gzip

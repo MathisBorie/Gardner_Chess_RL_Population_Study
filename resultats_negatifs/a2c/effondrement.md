@@ -62,7 +62,7 @@ Sur les 50 dernières itérations, l'entropie et la KL sont **exactement 0** pou
 | A2C entropie 0,05 | 4M | 20 | 0.954 | 87% | 0.13 |
 | A2C entropie 0,05 | 8M | 20 | 0.987 | 95% | 0.03 |
 
-PPO : agents publiés (`7_jouer/agents/`), surtout à 8 M (B_s2 seul à 1, 2, 4 M).
+PPO : agents publiés (`jouer/agents/`), surtout à 8 M (B_s2 seul à 1, 2, 4 M).
 
 ## 3. Après l'effondrement : plus de diversité, plus d'apprentissage
 

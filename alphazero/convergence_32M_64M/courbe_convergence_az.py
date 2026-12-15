@@ -1,21 +1,28 @@
-"""Figure : Elo (échelle du tournoi final) en fonction du budget, A_AZ vs C_STAB_AZ, réseaux bruts et +MCTS8."""
+"""Figure : Elo (échelle du tournoi final) en fonction du budget, SP contre POP_STAB entraînées avec AlphaZero (A_AZ et
+C_STAB_AZ dans le code), réseaux bruts et +MCTS8.
+
+    python alphazero/convergence_32M_64M/courbe_convergence_az.py   # écrit convergence_az.png (à côté)
+"""
 import json, re, sys
 import numpy as np
 import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
+from outils.chemins import TOURNOI
+from outils.noms import rapport
+
 ICI = __import__("pathlib").Path(__file__).resolve().parent
 fichiers = sys.argv[1:] or ["placement_az32.json"]
 P = {}
 for f in fichiers:
-    P.update(json.load(open(ICI / "runs_kaggle/tournoi" / f))["joueurs"])
+    P.update(json.load(open(TOURNOI / "resultats" / f))["joueurs"])
 T = {}
 for k, v in P.items():
     m = re.match(r"(.+)X(\d+)M_s(\d)@8M(\+MCTS8)?$", k)
     if m:
         T.setdefault((m[1], bool(m[4])), {}).setdefault(int(m[2]), []).append(v["elo"])
 COUL = {"A_AZ": "#257de0", "C_STAB_AZ": "#f47230"}
-NOM = {"A_AZ": "A_AZ (self-play)", "C_STAB_AZ": "C_STAB_AZ (population)"}
+NOM = {"A_AZ": f"{rapport('A')} (self-play)", "C_STAB_AZ": f"{rapport('C_STAB')} (population)"}
 REF = {"Pgx": 471, "minimax2": 577, "pgx_mcts8": 674, "pgx_mcts32": round(P["pgx_mcts32"]["elo"])}
 fig, axes = plt.subplots(1, 2, figsize=(11, 4.6), sharey=True)
 for ax, mc in zip(axes, (False, True)):
@@ -41,6 +48,6 @@ axes[0].set_ylabel("Elo (aléatoire = 0)")
 axes[0].legend(frameon=False, loc="upper left")
 fig.suptitle("AlphaZero (Gumbel, 8 sim.) : convergence, 3 graines par version (points clairs = graines)", fontsize=12)
 fig.tight_layout()
-out = ICI / "figures" / "convergence_az.png"
+out = ICI / "convergence_az.png"
 fig.savefig(out, dpi=160)
 print(out)

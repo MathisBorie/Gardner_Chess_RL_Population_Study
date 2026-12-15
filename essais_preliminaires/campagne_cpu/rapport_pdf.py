@@ -1,8 +1,8 @@
 """Rapport PDF de la campagne Kaggle « variantes de tournoi » (Gardner, PPO).
 
-    python 2_campagne_cpu/rapport_pdf.py   # écrit rapport_intermediaire/rapport_variantes.pdf (+ les figures PNG dans rapport_intermediaire/fig/)
+    python essais_preliminaires/campagne_cpu/rapport_pdf.py   # écrit rapport_intermediaire/rapport_variantes.pdf (+ les figures PNG dans rapport_intermediaire/fig/)
 
-Lit les sorties rapatriées (2_campagne_cpu/resultats/ et les autres dossiers de résultats) via bilan.py et courbes_dash.py.
+Lit les sorties rapatriées (essais_preliminaires/campagne_cpu/resultats/ et les autres dossiers de résultats) via bilan.py et courbes_dash.py.
 """
 import collections
 import glob
@@ -22,7 +22,7 @@ from reportlab.lib.pagesizes import A4                                          
 from reportlab.lib.units import cm                                                # noqa: E402
 from reportlab.platypus import PageBreak, Paragraph, SimpleDocTemplate           # noqa: E402
 
-from outils.chemins import CAMPAGNE_CPU, LIGUE, taches                                       # noqa: E402
+from outils.chemins import CAMPAGNE_CPU, LIGUE, nom_code, taches                                       # noqa: E402
 from outils.pdf import (AQUA, BLEU, GRIS, GRIS_CLAIR, JAUNE, ORANGE, ROUGE, TEXTE,  # noqa: E402
                         TEXTE2, VIOLET, figure, pied_de_page, styles, tableau)
 
@@ -106,7 +106,7 @@ def experience_egale():
     for f in taches("*", "resume.json"):
         d = os.path.dirname(f)
         r = json.load(open(f))
-        cle = os.path.basename(d)
+        cle = nom_code(d)
         if r.get("budget", 0) < 6e6 or len(r.get("roles", [])) < 2 or cle.endswith("_gpu") or cle in vus:
             continue
         vus.add(cle)

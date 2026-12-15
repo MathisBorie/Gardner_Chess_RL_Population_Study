@@ -1,4 +1,4 @@
-"""Courbes de la mini-étude : python 1_mini_etude/courbes.py [eval.json] -> resultats/figures/*.png"""
+"""Courbes de la mini-étude : python essais_preliminaires/mini_etude/courbes.py [eval.json] -> resultats/figures/*.png"""
 import json
 import os
 import sys

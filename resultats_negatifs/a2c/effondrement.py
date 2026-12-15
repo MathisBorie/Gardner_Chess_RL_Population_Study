@@ -1,7 +1,7 @@
 """Pourquoi A2C échoue : effondrement de la politique, à partir des journaux d'entraînement et des réseaux.
 
-    PYTHONPATH=. python3 8_a2c/effondrement.py --runs <runs A2C avec poids> --elo 8_a2c/resultats/elo_final.json \
-        --md 8_a2c/effondrement.md --fig 8_a2c/fig
+    PYTHONPATH=. python3 resultats_negatifs/a2c/effondrement.py --runs <runs A2C avec poids> --elo resultats_negatifs/a2c/resultats/elo_final.json \
+        --md resultats_negatifs/a2c/effondrement.md --fig resultats_negatifs/a2c/fig
 
 1. Dynamique (journaux, chaque itération = 16 384 demi-coups) : entropie, KL entre la politique qui a joué et la
    politique mise à jour, perte de la valeur, durée moyenne des parties et part des parties décisives.
@@ -10,7 +10,6 @@
 3. Après l'effondrement : variation des poids entre points de contrôle, diversité de 256 parties en self-play.
 """
 import argparse
-import glob
 import json
 import os
 import pickle
@@ -26,7 +25,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from outils.agents import catalogue, parametres
-from outils.chemins import VERSIONS_GPU
+from outils.chemins import lister_runs, nom_code, taches
 from outils.jeu import init_lot, masquer, reinit_si_fini, step_lot
 from outils.reseau import ActeurCritique
 from outils.jeu import NB_ACTIONS
@@ -43,8 +42,8 @@ def groupe(nom):
 
 def journaux(runs):
     res = []
-    dossiers = sorted(glob.glob(os.path.join(runs, "*_A2C*_b8M_s*_gpu")))
-    dossiers += [d for v in VERSIONS for d in sorted(glob.glob(str(VERSIONS_GPU / "resultats/modal" / f"{v}_b8M_s*_gpu")))]
+    dossiers = lister_runs(runs, "*_A2C*_b8M_s*_gpu")
+    dossiers += [d for v in VERSIONS for d in taches(f"{v}_b8M_s*_gpu", noyau="modal")]
     for d in dossiers:
         f = os.path.join(d, "journal.jsonl")
         if not os.path.exists(f):
@@ -56,7 +55,7 @@ def journaux(runs):
         a = np.array([[x["coups"], np.mean([y["entropie"] for y in x["agents"]]),
                        np.nanmean([y["kl"] if np.isfinite(y["kl"]) else np.nan for y in x["agents"]]),
                        np.mean([y["perte_val"] for y in x["agents"]]), x["finies"], x["decisives"]] for x in it])
-        res.append((os.path.basename(d), a))
+        res.append((nom_code(d), a))
     return res
 
 
@@ -220,12 +219,12 @@ def main():
           "réseau représentant de chaque run.", "",
           "| Groupe | budget | n | max π moyen | positions où max π > 0,99 | entropie moyenne (nats) |", "|---|---|---|---|---|---|"]
     mesures = {}
-    for d in sorted(glob.glob(os.path.join(a.runs, "*_A2C*_b8M_s*_gpu"))):
+    for d in lister_runs(a.runs, "*_A2C*_b8M_s*_gpu"):
         for sous, b in (("pt_1M", "1M"), ("pt_2M", "2M"), ("pt_4M", "4M"), ("", "8M")):
             dd = os.path.join(d, sous)
             if os.path.exists(os.path.join(dd, "final.pkl")):
                 pm, h = stats_politique(charger_rep(dd), obs, masques)
-                mesures.setdefault((groupe(os.path.basename(d)), b), []).append((np.asarray(pm), np.asarray(h)))
+                mesures.setdefault((groupe(nom_code(d)), b), []).append((np.asarray(pm), np.asarray(h)))
     for nom in catalogue():
         m = re.fullmatch(r"(.+)_s(\d)@(\d+M)", nom)
         if m and m[1] in VERSIONS + ["PRINC", "PRINCN", "PRINC2", "PRINC_AIDES", "C"]:
@@ -238,7 +237,7 @@ def main():
                 M = mesures[(g, b)]
                 pm = np.concatenate([x[0] for x in M]); h = np.concatenate([x[1] for x in M])
                 L.append(f"| {g} | {b} | {len(M)} | {pm.mean():.3f} | {(pm > 0.99).mean():.0%} | {h.mean():.2f} |")
-    L += ["", "PPO : agents publiés (`7_jouer/agents/`), surtout à 8 M (B_s2 seul à 1, 2, 4 M).", ""]
+    L += ["", "PPO : agents publiés (`jouer/agents/`), surtout à 8 M (B_s2 seul à 1, 2, 4 M).", ""]
     fig, ax = plt.subplots(1, 2, figsize=(11, 3.8))
     bins = np.linspace(0, 1, 41)
     for g, c in GROUPES:
@@ -256,13 +255,13 @@ def main():
     # ------------------------------------------------------------------ 3. après l'effondrement
     L += ["## 3. Après l'effondrement : plus de diversité, plus d'apprentissage", "",
           "| Run | ‖θ(8 M) − θ(4 M)‖ / ‖θ(4 M)‖ | parties distinctes sur 256 en self-play (T = 1) |", "|---|---|---|"]
-    exemples = [d for d in sorted(glob.glob(os.path.join(a.runs, "*_A2C*_b8M_s*_gpu")))
+    exemples = [d for d in lister_runs(a.runs, "*_A2C*_b8M_s*_gpu")
                 if re.search(r"/(A|B)_A2C(_ENT)?_b8M_s[01]_gpu$", d)]
     for d in exemples:
         p8, p4 = charger_rep(d), charger_rep(os.path.join(d, "pt_4M"))
         n8 = np.sqrt(sum(float(((x - y) ** 2).sum()) for x, y in zip(jax.tree_util.tree_leaves(p8), jax.tree_util.tree_leaves(p4))))
         n4 = np.sqrt(sum(float((y ** 2).sum()) for y in jax.tree_util.tree_leaves(p4)))
-        L.append(f"| {os.path.basename(d).replace('_b8M', '').replace('_gpu', '')} | {n8 / n4:.4f} | {selfplay_distincts(p8)} |")
+        L.append(f"| {nom_code(d).replace('_b8M', '').replace('_gpu', '')} | {n8 / n4:.4f} | {selfplay_distincts(p8)} |")
     for nom in ("A_s0@8M", "B_s2@8M"):
         p = jax.tree_util.tree_map(lambda x: jnp.asarray(x, jnp.float32), parametres(nom))
         L.append(f"| PPO {nom} | (poids intermédiaires non publiés) | {selfplay_distincts(p)} |")

@@ -62,6 +62,12 @@ def code(nom):
     return _traduire(nom, CODE)
 
 
+def variante_du_run(run):
+    """'C_STAB_AZ_b8M_s0_gpu' -> 'C_STAB_AZ' ; None si ce n'est pas un dossier de run."""
+    m = _RUN.match(run)
+    return m["var"] if m else None
+
+
 def run_rapport(run):
     """Dossier de run : 'C_STAB_AZ_b8M_s0_gpu' -> 'POP_STAB_AZ_b8M_s0_gpu' (les autres noms ne changent pas)."""
     m = _RUN.match(run)

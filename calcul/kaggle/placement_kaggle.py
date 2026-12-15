@@ -5,7 +5,7 @@ dans le tournoi final) + baselines ; nouveaux = points pt_<x>M de runs d'autres 
 pgx_mcts32 (non classé) sert de pont vers le haut de l'échelle : il joue contre les ancres et contre les nouveaux,
 et son Elo est estimé avec eux (ajustement Bradley-Terry joint, ancres fixes).
 
-    python3 placement_kaggle.py pousser --slug place-001 --noyaux ligue-071 --mcts 0
+    python3 calcul/kaggle/placement_kaggle.py pousser --slug place-001 --noyaux ligue-071 --mcts 0
     python3 placement_kaggle.py pousser --slug place-002 --noyaux ligue-071 ligue-072 --mcts 1
     python3 placement_kaggle.py rapatrier --slugs place-001 place-002 --sortie placement_az32.json
 """
@@ -14,21 +14,17 @@ import base64
 import gzip
 import json
 import subprocess
-import sys
-from pathlib import Path
 
 import numpy as np
 
-ICI = Path(__file__).resolve().parent
-sys.path.insert(0, str(ICI))
-import pilote as PL                                                    # noqa: E402
+from calcul.kaggle import pilote as PL
+from outils.chemins import TOURNOI as DOSSIER_TOURNOI
 
-TOURNOI = PL.SORTIES / "tournoi"
+TOURNOI = DOSSIER_TOURNOI / "resultats"
 NOYAUX_ANCRES = ["ligue-059", "ligue-060"]
 BASES_ANCRES = ["aleatoire", "glouton", "minimax2", "pgx", "pgx_mcts8"]
 
 CORPS = r'''
-(code / "tournoi_elo.py").write_bytes(base64.b64decode("__TE__"))
 (code / "place.py").write_bytes(base64.b64decode("__PLACE__"))
 CFGP = "__CFG__"
 r = subprocess.run([sys.executable, str(code / "place.py"), CFGP], env=env)
@@ -67,7 +63,7 @@ for run in C["runs_nouveaux"]:
         relier(os.path.dirname(src[0]), f"{var}X{x}M_b8M_s{g}_gpu")
 print("runs :", sorted(os.listdir(R)), flush=True)
 os.environ["TOURNOI"] = "az"                       # joueurs +MCTS8 pour les réseaux _AZ à « 8M »
-import tournoi_elo as TE
+from outils import tournoi_elo as TE
 if C["pont"] and C["pont"] not in TE.BASES:
     TE.BASES.append(C["pont"])
 noms, N, jouer = TE.moteur(R)
@@ -108,7 +104,7 @@ def charger_elo():
 
 
 def runs_de(noyau):
-    b = json.loads((PL.SORTIES / noyau / "bilan.json").read_text())
+    b = json.loads((PL.dossier_noyau(noyau) / "bilan.json").read_text())
     return [x["id"] for x in b]
 
 
@@ -123,8 +119,7 @@ def cmd_pousser(a):
     print(len(ancres), "ancres :", {k: round(E[k]) for k in ancres})
     tete = PL.SCRIPT.split("bilan = []")[0]
     s = (tete + CORPS).replace("__TACHES__", base64.b64encode(b"[]").decode()) \
-        .replace("__CODE__", base64.b64encode((PL.RACINE / "ligue.py").read_bytes()).decode()) \
-        .replace("__TE__", base64.b64encode((PL.RACINE / "tournoi_elo.py").read_bytes()).decode()) \
+        .replace("__CODE__", base64.b64encode(PL.archive_outils()).decode()) \
         .replace("__PLACE__", base64.b64encode(PLACE.encode()).decode()) \
         .replace("__CFG__", base64.b64encode(json.dumps(cfg).encode()).decode()) \
         .replace("__LIMITE__", str(PL.LIMITE_MIN)).replace("__GPU__", "True").replace("__TPU__", "False")
@@ -173,7 +168,7 @@ def cmd_rapatrier(a):
     E = charger_elo()
     res = []
     for slug in a.slugs:
-        d = PL.SORTIES / slug
+        d = PL.dossier_noyau(slug)
         d.mkdir(parents=True, exist_ok=True)
         ok = PL.depuis_logs(slug, d)
         f = d / "placement" / "resultats.json"

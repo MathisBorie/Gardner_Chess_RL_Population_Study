@@ -1,8 +1,8 @@
 """Exporte les agents de l'appli de jeu vers le site statique docs/ (GitHub Pages).
 
-    python3 7_jouer/export_web/exporter.py [--pgx chemin/gardner_chess_v0.ckpt]
+    python3 jouer/export_web/exporter.py [--pgx chemin/gardner_chess_v0.ckpt]
 
-Lit 7_jouer/agents/catalogue.json et écrit :
+Lit jouer/agents/catalogue.json et écrit :
   - docs/poids/<agent>.bin : poids (float16 pour nos réseaux, float32 pour Pgx), tenseurs dans l'ordre de agents.json
   - docs/agents.json       : nom, Elo du tournoi (réseau seul et avec réflexion), architecture, liste des tenseurs
   - docs/js/zobrist.js     : tables Zobrist de pgx (pour détecter les répétitions exactement comme pgx)
@@ -83,7 +83,7 @@ def zobrist():
     from pgx._src.gardner_chess_utils import ZOBRIST_BOARD, ZOBRIST_SIDE
     b, s = np.asarray(ZOBRIST_BOARD).tolist(), np.asarray(ZOBRIST_SIDE).tolist()
     (DOCS / "js" / "zobrist.js").write_text(
-        "// Tables Zobrist de pgx 2.6.0 (gardner_chess_utils.py), générées par 7_jouer/export_web/exporter.py\n"
+        "// Tables Zobrist de pgx 2.6.0 (gardner_chess_utils.py), générées par jouer/export_web/exporter.py\n"
         f"export const ZOBRIST_BOARD = {json.dumps(b, separators=(',', ':'))};\n"
         f"export const ZOBRIST_SIDE = {json.dumps(s)};\n")
 

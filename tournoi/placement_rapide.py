@@ -16,8 +16,10 @@ import re
 
 import numpy as np
 
-ICI = pathlib.Path(__file__).resolve().parent
-TOURNOI = ICI / "runs_kaggle" / "tournoi"
+from outils.chemins import TOURNOI as DOSSIER_TOURNOI, taches
+from outils.noms import run_code
+
+TOURNOI = DOSSIER_TOURNOI / "resultats"
 POINTS = ["1M", "2M", "4M", "8M"]
 
 
@@ -65,7 +67,8 @@ def main():
     a = ap.parse_args()
     e = json.loads((TOURNOI / a.classement).read_text())
     E = dict(zip(e["noms"], e["elo"]))
-    runs = sorted({p.name for p in (ICI / "runs_kaggle" / "modal").glob("*_b8M_s*_gpu") if re.search(a.motif, p.name)})
+    runs = sorted({n for n in (run_code(pathlib.Path(p).name) for p in taches("*_b8M_s*_gpu", noyau="modal"))
+                   if re.search(a.motif, n)})                         # noms de code, comme sur le volume Modal
     nouveaux = [re.sub(r"_b8M(_s\d)_gpu", r"\1", r) + "@" + pt for r in runs for pt in POINTS]
     if a.mcts8:
         nouveaux += [n + "+MCTS8" for n in nouveaux if n.endswith("@8M")]

@@ -1,5 +1,5 @@
 // Compare le site (docs/js) aux références de pgx, jax et mctx (generer_references.py).
-//   node 7_jouer/export_web/tests/test.mjs
+//   node jouer/export_web/tests/test.mjs
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { fileURLToPath } from "node:url";

@@ -1,7 +1,7 @@
 """Références pour tester le site (docs/js) contre pgx, jax et mctx.
 
-    python3 7_jouer/export_web/tests/generer_references.py   # écrit references.json.gz (à côté)
-    node 7_jouer/export_web/tests/test.mjs                   # compare le JS à ces références
+    python3 jouer/export_web/tests/generer_references.py   # écrit references.json.gz (à côté)
+    node jouer/export_web/tests/test.mjs                   # compare le JS à ces références
 
 - règles : parties aléatoires (avec des allers-retours pour provoquer des répétitions) ; à chaque demi-coup,
   CRC32 de l'observation pgx (float32) et du masque des coups légaux, fin de partie et gain du joueur qui a joué ;

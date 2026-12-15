@@ -5,10 +5,10 @@ Chaque agent n'apprend que de SES coups, avec un GAE calculé sur sa propre séq
 (les coups de l'adversaire font partie de l'environnement), y compris en self-play.
 
 Usage :
-    python 1_mini_etude/mini_tournoi.py bench  --cond C
-    python 1_mini_etude/mini_tournoi.py train  --cond A --budget 3e6 --out 1_mini_etude/resultats/A
-    python 1_mini_etude/mini_tournoi.py eval   --runs resultats/A resultats/B resultats/C --out resultats/eval.json
-    python 1_mini_etude/mini_tournoi.py exploit --cible resultats/A/final.pkl --agent 0 --budget 6e5 --out resultats/X_A
+    python essais_preliminaires/mini_etude/mini_tournoi.py bench  --cond C
+    python essais_preliminaires/mini_etude/mini_tournoi.py train  --cond A --budget 3e6 --out essais_preliminaires/mini_etude/resultats/A
+    python essais_preliminaires/mini_etude/mini_tournoi.py eval   --runs resultats/A resultats/B resultats/C --out resultats/eval.json
+    python essais_preliminaires/mini_etude/mini_tournoi.py exploit --cible resultats/A/final.pkl --agent 0 --budget 6e5 --out resultats/X_A
 """
 import os
 

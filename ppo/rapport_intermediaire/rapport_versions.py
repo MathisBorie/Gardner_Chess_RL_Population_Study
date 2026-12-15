@@ -1,9 +1,9 @@
 """PDF explicatif : les 9 versions de la campagne GPU (5 graines, 8 M) et, à la fin, leur Elo au tournoi.
 
-    python 3_versions_gpu/rapport_versions.py   # écrit rapport_intermediaire/rapport_versions.pdf (+ fig/schema_*.png)
+    python ppo/rapport_intermediaire/rapport_versions.py   # écrit rapport_intermediaire/rapport_versions.pdf (+ fig/schema_*.png)
 
-Lit 4_tournoi_elo/resultats/elo.json (tournoi Elo) ; la figure 4_tournoi_elo/fig/elo_echelle.png vient
-de 4_tournoi_elo/analyse_elo.py.
+Lit tournoi/resultats/elo.json (tournoi Elo) ; la figure tournoi/fig/elo_echelle.png vient
+de tournoi/analyse_elo.py.
 """
 import json
 import os
@@ -15,16 +15,16 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.patches import Patch, Rectangle
 
-from outils.chemins import ELO, TOURNOI, VERSIONS_GPU                                         # noqa: E402
+from outils.chemins import ELO, PPO, TOURNOI                                         # noqa: E402
 from outils.pdf import (BLEU, ORANGE, AQUA, VIOLET, GRIS, TEXTE2, figure, pied_de_page,      # noqa: E402,F401
                         styles, tableau)
 from reportlab.lib.pagesizes import A4                                                         # noqa: E402
 from reportlab.lib.units import cm                                                             # noqa: E402
 from reportlab.platypus import KeepTogether, PageBreak, Paragraph, SimpleDocTemplate, Spacer   # noqa: E402
 
-DEST = os.path.join(VERSIONS_GPU, "rapport_intermediaire")
+DEST = os.path.join(PPO, "rapport_intermediaire")
 FIG = os.path.join(DEST, "fig")
-FIG_ELO = os.path.join(TOURNOI, "fig")          # elo_echelle.png, produite par 4_tournoi_elo/analyse_elo.py
+FIG_ELO = os.path.join(TOURNOI, "fig")          # elo_echelle.png, produite par tournoi/analyse_elo.py
 
 # ----------------------------------------------------------------------------- schémas des 16 blocs
 # Chaque bloc = 32 parties, dessiné comme un carré coupé en deux : moitié haute = un camp, moitié basse = l'autre.

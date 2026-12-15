@@ -1,4 +1,4 @@
-"""Éléments communs des rapports PDF intermédiaires (2_campagne_cpu/rapport_pdf.py, 3_versions_gpu/rapport_versions.py) :
+"""Éléments communs des rapports PDF intermédiaires (essais_preliminaires/campagne_cpu/rapport_pdf.py, ppo/rapport_intermediaire/rapport_versions.py) :
 palette, style matplotlib, styles reportlab, tableau, figure, pied de page."""
 import matplotlib
 matplotlib.use("Agg")

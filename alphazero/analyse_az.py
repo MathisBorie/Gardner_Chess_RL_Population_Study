@@ -1,20 +1,19 @@
 """PPO contre AlphaZero (Gumbel, 8 simulations) à appariements égaux : tableaux et figures à partir du tournoi Elo.
 
-    python3 6_alphazero/analyse_az.py --fig 6_alphazero/fig
+    python3 alphazero/analyse_az.py --fig alphazero/fig
 
-Lit 4_tournoi_elo/resultats/elo.json (+ resultats.json pour les scores directs) et les journaux des runs Modal
-(6_alphazero/resultats pour AlphaZero, 3_versions_gpu/resultats pour PPO)
+Lit tournoi/resultats/elo.json (+ resultats.json pour les scores directs) et les journaux des runs Modal
+(alphazero/resultats pour AlphaZero, ppo/resultats pour PPO)
 (temps moyen d'un demi-coup sur T4, apprentissage compris, évaluations exclues).
 """
 import argparse
-import glob
 import json
 import pathlib
 import re
 
 import numpy as np
 
-from outils.chemins import ALPHAZERO, TOURNOI as DOSSIER_TOURNOI, VERSIONS_GPU
+from outils.chemins import TOURNOI as DOSSIER_TOURNOI, taches
 from outils.elo import lire_elo
 
 TOURNOI = DOSSIER_TOURNOI / "resultats"
@@ -40,8 +39,7 @@ def charger():
 
 def us_par_demi_coup(var):
     """Temps moyen d'un demi-coup (µs) sur T4 Modal : 1e6 / débit du resume.json (évaluations exclues)."""
-    runs = (ALPHAZERO if var.endswith("_AZ") else VERSIONS_GPU) / "resultats" / "modal"      # runs Modal (T4)
-    t = [1e6 / json.load(open(f))["debit"] for f in glob.glob(str(runs / f"{var}_b8M_s*_gpu" / "resume.json"))]
+    t = [1e6 / json.load(open(f))["debit"] for f in taches(f"{var}_b8M_s*_gpu", "resume.json", noyau="modal")]  # Modal (T4)
     return (np.mean(t), np.std(t), len(t)) if t else (np.nan, np.nan, 0)
 
 

@@ -17,8 +17,8 @@ nouveaux réseaux et les 6 références (resultats_perso.json, rapatrié de l'au
 programmes fixes, identiques d'un compte à l'autre : elles relient les deux ensembles de parties dans un seul
 ajustement. Seules les références peuvent être communes ; tout autre nom en double est refusé.
 
-    python 4_tournoi_elo/fusion_tournois.py            # écrit resultats/elo_fusion.json (échelle de référence)
-    python 4_tournoi_elo/fusion_tournois.py --t5       # + parties de T5 -> resultats/elo_fusion_t5.json
+    python tournoi/fusion_tournois.py            # écrit resultats/elo_fusion.json (échelle de référence)
+    python tournoi/fusion_tournois.py --t5       # + parties de T5 -> resultats/elo_fusion_t5.json
 
 Sans --t5, les parties de T5 ne sont pas lues : l'échelle de référence du rapport (375 joueurs) ne bouge pas. Avec
 --t5, l'ajustement contient aussi les graines 5 à 14 de A et B ; il sert à comparer B et A sur 15 graines.

@@ -14,8 +14,8 @@ docs/
  ├─ js/zobrist.js       tables Zobrist de pgx (générées)
  ├─ agents.json         agents, Elo du tournoi, liste des tenseurs (généré)
  └─ poids/*.bin         poids : float16 pour nos réseaux (2 Mo), float32 pour Pgx (8 Mo) (générés)
-7_jouer/export_web/
- ├─ exporter.py         7_jouer/agents/catalogue.json -> docs/agents.json, docs/poids, docs/js/zobrist.js
+jouer/export_web/
+ ├─ exporter.py         jouer/agents/catalogue.json -> docs/agents.json, docs/poids, docs/js/zobrist.js
  └─ tests/
      ├─ generer_references.py   références pgx / jax / mctx -> references.json.gz
      └─ test.mjs                le JS doit retomber exactement sur ces références
@@ -23,16 +23,16 @@ docs/
 
 ## Mettre à jour les agents
 
-Modifier `7_jouer/agents/catalogue.json` (et y déposer les poids), puis :
+Modifier `jouer/agents/catalogue.json` (et y déposer les poids), puis :
 
 ```bash
-python3 7_jouer/export_web/exporter.py
+python3 jouer/export_web/exporter.py
 ```
 
 ## Vérifier le JS contre pgx, jax et mctx
 
 ```bash
-node 7_jouer/export_web/tests/test.mjs
+node jouer/export_web/tests/test.mjs
 ```
 
 Résultat actuel :
@@ -46,7 +46,7 @@ Résultat actuel :
 Pour régénérer les références (pgx 2.6.0, jax, flax, mctx et dm-haiku nécessaires) :
 
 ```bash
-python3 7_jouer/export_web/tests/generer_references.py
+python3 jouer/export_web/tests/generer_references.py
 ```
 
 Une subtilité trouvée par les tests : sous `jit` (entraînement et tournoi), pgx calcule le plan « demi-coups sans

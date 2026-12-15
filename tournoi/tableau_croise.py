@@ -1,12 +1,12 @@
 """Tableaux croisés du tournoi Elo : score de la ligne contre la colonne (victoire = 1, nul = ½).
 
-    python3 4_tournoi_elo/tableau_croise.py [4_tournoi_elo/resultats] --fig 4_tournoi_elo/fig
+    python3 tournoi/tableau_croise.py [tournoi/resultats] --fig tournoi/fig
 
 Produit :
   - croise_complet.csv / croise_parties.csv : matrice de tous les joueurs (score, nombre de parties) ;
   - croise_complet.png : la grande matrice, joueurs triés par Elo ;
   - croise_versions.png / croise_versions.csv : agrégé par version × budget (+ baselines), valeurs écrites ;
-    les joueurs « réseau + MCTS » (<réseau>+M<n>x<m>) n'y figurent pas : voir 5_mcts_au_jeu/analyse_mcts.py.
+    les joueurs « réseau + MCTS » (<réseau>+M<n>x<m>) n'y figurent pas : voir ppo/recherche_au_jeu/analyse_mcts.py.
 """
 import argparse
 import json

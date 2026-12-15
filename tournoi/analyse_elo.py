@@ -1,6 +1,6 @@
 """Tableaux et figures du tournoi Elo (elo.json rapatrié du volume Modal).
 
-    python3 4_tournoi_elo/analyse_elo.py [4_tournoi_elo/resultats/elo.json] --fig 4_tournoi_elo/fig
+    python3 tournoi/analyse_elo.py [tournoi/resultats/elo.json] --fig tournoi/fig
 """
 import argparse
 import json

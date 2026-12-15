@@ -1,4 +1,4 @@
-"""Agents publiés (7_jouer/agents/) : catalogue, poids, évaluateurs. Utilisé par l'appli, l'export du site et ses tests."""
+"""Agents publiés (jouer/agents/) : catalogue, poids, évaluateurs. Utilisé par l'appli, l'export du site et ses tests."""
 import functools
 import gzip
 import json

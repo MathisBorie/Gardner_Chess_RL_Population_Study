@@ -5,14 +5,16 @@ A_AZ_MB et C_STAB_SM_AZ (classés dans le tournoi elo_az2.json) et C_AZ, C_MB_AZ
   - C_AZ et C_MB_AZ : chaque joueur a disputé des parties contre des adversaires déjà classés ; on fixe les notes des
     adversaires (échelle commune) et on cherche la note du joueur qui rend ses résultats les plus vraisemblables.
 
-    python experiences/placer_az_mb.py      # écrit runs_kaggle/tournoi/elo_az_mb.json
+    python tournoi/placer_az_mb.py      # écrit tournoi/resultats/elo_az_mb.json
 """
 import json
 import os
 
 import numpy as np
 
-T = os.path.join(os.path.dirname(os.path.abspath(__file__)), "runs_kaggle", "tournoi")
+from outils.chemins import TOURNOI
+
+T = str(TOURNOI / "resultats")
 F = json.load(open(os.path.join(T, "elo_fusion.json")))
 F = dict(zip(F["noms"], F["elo"]))
 A2 = json.load(open(os.path.join(T, "elo_az2.json")))

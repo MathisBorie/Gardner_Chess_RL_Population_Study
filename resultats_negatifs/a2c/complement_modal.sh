@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 # Ajoute les runs A2C au tournoi Elo principal, avec la méthode déjà utilisée pour les joueurs ajoutés après coup :
-# tournoi_complement (3_versions_gpu/gpu_modal.py). Les nouveaux joueurs jouent contre les 266 joueurs du tournoi
+# tournoi_complement (calcul/modal/gpu_modal.py). Les nouveaux joueurs jouent contre les 266 joueurs du tournoi
 # (PPO à 1/2/4/8 M, PPO + MCTS, aléatoire, glouton, minimax2, Pgx, Pgx + MCTS 8/32), puis tout le classement
 # Bradley-Terry est recalculé. À lancer depuis la racine du dépôt (branche a2c), avec le compte Modal qui possède
 # le volume « gardner-runs ».
 #
-#   bash 8_a2c/complement_modal.sh <dossier runs_a2c décompressé de poids_a2c_tournoi.zip (40 runs, poids allégés)>
+#   bash resultats_negatifs/a2c/complement_modal.sh <dossier runs_a2c décompressé de poids_a2c_tournoi.zip (40 runs, poids allégés)>
 set -euo pipefail
 SRC=${1:?dossier runs_a2c}
 VOL=gardner-runs
-SAUV=8_a2c/resultats/sauvegarde_tournoi_$(date +%Y%m%d_%H%M)
+SAUV=resultats_negatifs/a2c/resultats/sauvegarde_tournoi_$(date +%Y%m%d_%H%M)
 mkdir -p "$SAUV"
 
 # 1. sauvegarde des fichiers du tournoi actuel (tournoi_complement les réécrit dans le volume)
@@ -33,9 +33,9 @@ for d in "$SRC"/*_A2C*_b8M_s*_gpu; do
 done
 
 # 3. complément du tournoi (GPU T4 sur Modal, même moteur outils/tournoi_elo.py que le tournoi principal)
-modal run 3_versions_gpu/gpu_modal.py::tournoi_complement
+modal run calcul/modal/gpu_modal.py::tournoi_complement
 
 # 4. rapatriement du nouveau classement
-modal volume get "$VOL" /tournoi/elo.json 8_a2c/resultats/elo_avec_a2c.json
-modal volume get "$VOL" /tournoi/resultats.json 8_a2c/resultats/resultats_avec_a2c.json
-echo "classement : 8_a2c/resultats/elo_avec_a2c.json (ancien tournoi sauvegardé dans $SAUV)"
+modal volume get "$VOL" /tournoi/elo.json resultats_negatifs/a2c/resultats/elo_avec_a2c.json
+modal volume get "$VOL" /tournoi/resultats.json resultats_negatifs/a2c/resultats/resultats_avec_a2c.json
+echo "classement : resultats_negatifs/a2c/resultats/elo_avec_a2c.json (ancien tournoi sauvegardé dans $SAUV)"

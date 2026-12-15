@@ -20,7 +20,7 @@ pip install dm-haiku
 ## Lancer
 
 ```bash
-python 7_jouer/jouer.py
+python jouer/jouer.py
 ```
 
 Le navigateur s'ouvre sur http://localhost:8000 (sinon, ouvre l'adresse à la main).

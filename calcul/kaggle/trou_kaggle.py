@@ -1,29 +1,24 @@
 """Un noyau GPU (2 × T4) : entraîne C_STAB_AZ_2048 (graines en parallèle, une par GPU) jusqu'à 8 M avec points
 1/2/4/8 M, puis place ces points sur l'échelle du tournoi final (même placement que placement_kaggle.py).
 
-    python3 trou_kaggle.py pousser --slug trou-001 --graines 0 1 2 3
-    python3 placement_kaggle.py rapatrier --slugs trou-001 --sortie placement_trou.json
+    python3 calcul/kaggle/trou_kaggle.py pousser --slug trou-001 --graines 0 1 2 3
+    python3 calcul/kaggle/placement_kaggle.py rapatrier --slugs trou-001 --sortie placement_trou.json
 """
 import argparse
 import base64
 import json
 import subprocess
-import sys
-from pathlib import Path
 
-ICI = Path(__file__).resolve().parent
-sys.path.insert(0, str(ICI))
-import pilote as PL                                                    # noqa: E402
-import placement_kaggle as PK                                          # noqa: E402
+from calcul.kaggle import pilote as PL
+from calcul.kaggle import placement_kaggle as PK
 
 CORPS = r'''
-(code / "tournoi_elo.py").write_bytes(base64.b64decode("__TE__"))
 (code / "place.py").write_bytes(base64.b64decode("__PLACE__"))
 C = json.loads(base64.b64decode("__CFG__"))
 def train(g, dev):
     d = W / f"{C['var']}_b8M_s{g}_gpu"; d.mkdir(exist_ok=True)
     e = dict(env, CUDA_VISIBLE_DEVICES=str(dev))
-    return subprocess.Popen([sys.executable, str(code / "ligue.py"), "train", "--var", C["var"], "--budget", "8e6",
+    return subprocess.Popen([sys.executable, "-m", "outils.ligue", "train", "--var", C["var"], "--budget", "8e6",
                              "--graine", str(g), "--out", str(d), "--points", "1e6", "2e6", "4e6", "8e6"],
                             stdout=open(d / "log.txt", "w"), stderr=subprocess.STDOUT, env=e), d
 faits = []
@@ -54,8 +49,7 @@ def cmd_pousser(a):
                  unites=a.unites, pont="", pont_ancres=0, limite_min=a.limite)
     cfg = dict(var=a.var, graines=a.graines, vague_max_min=a.vague_max, place=place)
     s = (PL.SCRIPT.split("bilan = []")[0] + CORPS).replace("__TACHES__", base64.b64encode(b"[]").decode()) \
-        .replace("__CODE__", base64.b64encode((PL.RACINE / "ligue.py").read_bytes()).decode()) \
-        .replace("__TE__", base64.b64encode((PL.RACINE / "tournoi_elo.py").read_bytes()).decode()) \
+        .replace("__CODE__", base64.b64encode(PL.archive_outils()).decode()) \
         .replace("__PLACE__", base64.b64encode(PK.PLACE.encode()).decode()) \
         .replace("__CFG__", base64.b64encode(json.dumps(cfg).encode()).decode()) \
         .replace("__LIMITE__", str(PL.LIMITE_MIN)).replace("__GPU__", "True").replace("__TPU__", "False")

@@ -5,9 +5,9 @@ Installation (une fois, depuis la racine du dépôt) :
     pip install dm-haiku          # facultatif : pour jouer aussi contre le modèle Pgx
 
 Lancement :
-    python 7_jouer/jouer.py       # puis ouvrir http://localhost:8000
+    python jouer/jouer.py       # puis ouvrir http://localhost:8000
 
-Les agents disponibles sont dans 7_jouer/agents/ (catalogue.json : nom -> fichier, Elo du tournoi).
+Les agents disponibles sont dans jouer/agents/ (catalogue.json : nom -> fichier, Elo du tournoi).
 Le réseau joue avec le même tirage que dans le tournoi (température 0,5) ; température 0 = toujours son coup préféré.
 Recherche : le réseau peut aussi réfléchir avant de jouer (MCTS Gumbel de mctx, n simulations, m coups considérés),
 comme dans le tournoi des réglages MCTS ; la température ne sert alors plus.

@@ -3,11 +3,12 @@
 Chaque tâche fait exactement ce que fait un noyau Kaggle (pilote.py) : entraînement avec points de contrôle
 complets (pt_<x>M/ : final.pkl + etat.pkl), exploiteur, mesures contre les ancres pour la fin et chaque point.
 Tout le dossier de run (poids compris) est gardé dans le volume Modal « gardner-runs » (reprise à 16 M possible) ;
-les petits fichiers sont rapatriés dans 3_versions_gpu/resultats/modal/<tâche>/ (6_alphazero/resultats/modal/ pour
-les runs *_AZ_*), lus par 2_campagne_cpu/bilan.py et rapport/figures.py.
+les petits fichiers sont rapatriés dans le dossier de leur population, sous le nom du rapport (A_b8M_s2_gpu ->
+ppo/SP/SP_b8M_s2_gpu/, C_STAB_AZ_b8M_s0_gpu -> alphazero/POP_STAB/POP_STAB_AZ_b8M_s0_gpu/ : outils.chemins.dossier_run_gpu),
+lus par essais_preliminaires/campagne_cpu/bilan.py et rapport/figures.py. Sur le volume, les runs gardent leur nom de code.
 
-    python3 3_versions_gpu/gpu_modal.py lancer [--ids A_b8M_s2_gpu ...] [--essai]   # déploie l'app et lance les tâches
-    python3 3_versions_gpu/gpu_modal.py rapatrier                                   # copie les résultats finis du volume
+    python3 calcul/modal/gpu_modal.py lancer [--ids A_b8M_s2_gpu ...] [--essai]   # déploie l'app et lance les tâches
+    python3 calcul/modal/gpu_modal.py rapatrier                                   # copie les résultats finis du volume
 
 Le paquet outils/ est copié dans l'image (/root/code/outils, PYTHONPATH=/root/code) : la ligue se lance par
 python -m outils.ligue, le tournoi s'importe par outils.tournoi_elo.
@@ -19,15 +20,15 @@ import sys
 
 import modal
 
-from outils.chemins import ALPHAZERO, BASELINES, CAMPAGNE_CPU, OUTILS, VERSIONS_GPU
+from outils.chemins import BASELINES, KAGGLE, OUTILS, dossier_run_gpu
 
-ETAT = CAMPAGNE_CPU / "etat.json"                 # file des tâches, partagée avec le pilote Kaggle
+ETAT = KAGGLE / "etat.json"                      # file des tâches, partagée avec le pilote Kaggle
 BASELINE = BASELINES                              # gardner_chess_v0.ckpt (non versionné, copié du jeu Kaggle)
 
 
 def sorties(tid):
-    """Dossier local où rapatrier une tâche : runs AlphaZero dans 6_alphazero/, les autres dans 3_versions_gpu/."""
-    return (ALPHAZERO if "_AZ_" in tid else VERSIONS_GPU) / "resultats" / "modal" / tid
+    """Dossier local où rapatrier une tâche (nom de code) : dossier de sa population, sous le nom du rapport."""
+    return dossier_run_gpu(tid)
 
 
 image = (modal.Image.debian_slim(python_version="3.11")

@@ -1,8 +1,8 @@
 """Effet de la recherche MCTS (Gumbel, mctx) au moment de jouer, pour nos réseaux PPO à 8 M.
 
-    python3 5_mcts_au_jeu/analyse_mcts.py --fig 5_mcts_au_jeu/fig
+    python3 ppo/recherche_au_jeu/analyse_mcts.py --fig ppo/recherche_au_jeu/fig
 
-Réglages : n simulations, m coups considérés à la racine (joueurs <réseau>+M<n>x<m>). Lit 4_tournoi_elo/resultats/elo.json.
+Réglages : n simulations, m coups considérés à la racine (joueurs <réseau>+M<n>x<m>). Lit tournoi/resultats/elo.json.
 """
 import argparse
 import json

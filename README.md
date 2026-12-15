@@ -34,15 +34,15 @@ figures intermédiaires. Ce qui sert à plusieurs parties est dans `outils/`.
 |---|---|---|
 | [`outils/`](outils/__init__.py) | §4 Protocole commun | boîte à outils partagée : réseau, jeu, adversaires, matchs, recherche MCTS, Elo, chemins, moteur d'entraînement (`ligue.py`) et de tournoi (`tournoi_elo.py`) |
 | `notebooks/` | — | prise en main : JAX et Pgx, PPO pédagogique (autonomes, exécutables sur Kaggle) |
-| `1_mini_etude/` | étude préliminaire | self-play / snapshots / population à budget égal (`mini_tournoi.py`) |
-| `2_campagne_cpu/` | §9 et annexe | 28 variantes sur les CPU de Kaggle : pilote, bilan, rapport intermédiaire |
-| `3_versions_gpu/` | §5 Quelle distribution d'adversaires ? | 9 versions × 5 graines sur GPU (Modal, Kaggle) |
-| `4_tournoi_elo/` | §6 Tournoi et classement Elo | résultats bruts du tournoi, analyses, tableaux croisés |
-| `5_mcts_au_jeu/` | §7 La recherche au moment de jouer | effet des réglages MCTS (n simulations, m coups) |
-| `6_alphazero/` | §8 La recherche pendant l'entraînement | runs AlphaZero et comparaison avec PPO |
-| `7_jouer/` | — | jouer en local contre nos agents, export des poids vers le site |
+| `essais_preliminaires/mini_etude/` | étude préliminaire | self-play / snapshots / population à budget égal (`mini_tournoi.py`) |
+| `essais_preliminaires/campagne_cpu/` | §9 et annexe | 28 variantes sur les CPU de Kaggle : pilote, bilan, rapport intermédiaire |
+| `ppo/` | §5 Quelle distribution d'adversaires ? | 9 versions × 5 graines sur GPU (Modal, Kaggle) |
+| `tournoi/` | §6 Tournoi et classement Elo | résultats bruts du tournoi, analyses, tableaux croisés |
+| `ppo/recherche_au_jeu/` | §7 La recherche au moment de jouer | effet des réglages MCTS (n simulations, m coups) |
+| `alphazero/` | §8 La recherche pendant l'entraînement | runs AlphaZero et comparaison avec PPO |
+| `jouer/` | — | jouer en local contre nos agents, export des poids vers le site |
 | `rapport/` | — | rapport LaTeX, figures et tableaux (`figures.py`) |
-| `docs/` | — | le site GitHub Pages ([détails](7_jouer/export_web/LISEZMOI.md)) |
+| `docs/` | — | le site GitHub Pages ([détails](jouer/export_web/LISEZMOI.md)) |
 
 [`REORGANISATION.md`](REORGANISATION.md) donne la correspondance avec l'ancienne arborescence (`experiences/`).
 
@@ -62,15 +62,15 @@ python -m outils.ligue liste  # toutes les versions et variantes
 Analyses, figures et rapport :
 
 ```bash
-python 4_tournoi_elo/analyse_elo.py --fig 4_tournoi_elo/fig
-python 5_mcts_au_jeu/analyse_mcts.py --fig 5_mcts_au_jeu/fig
-python 6_alphazero/analyse_az.py --fig 6_alphazero/fig
+python tournoi/analyse_elo.py --fig tournoi/fig
+python ppo/recherche_au_jeu/analyse_mcts.py --fig ppo/recherche_au_jeu/fig
+python alphazero/analyse_az.py --fig alphazero/fig
 python rapport/figures.py
 ```
 
 Jouer en local, ou régénérer le site :
 
 ```bash
-python 7_jouer/jouer.py
-python 7_jouer/export_web/exporter.py && node 7_jouer/export_web/tests/test.mjs
+python jouer/jouer.py
+python jouer/export_web/exporter.py && node jouer/export_web/tests/test.mjs
 ```

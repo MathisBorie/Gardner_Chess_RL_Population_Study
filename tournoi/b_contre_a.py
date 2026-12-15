@@ -3,8 +3,8 @@ méthode que rapport/figures.py : rééchantillonnage indépendant des graines d
 de Welch, à 4 M et à 8 M. Donne aussi, à titre indicatif, la version appariée par graine (même graine = même
 initialisation du réseau).
 
-    python 4_tournoi_elo/b_contre_a.py [--elo 4_tournoi_elo/resultats/elo_fusion.json] [--graines 0-14]
-    python 4_tournoi_elo/b_contre_a.py --ancres [--graines 0-14]
+    python tournoi/b_contre_a.py [--elo tournoi/resultats/elo_fusion.json] [--graines 0-14]
+    python tournoi/b_contre_a.py --ancres [--graines 0-14]
 
 Mode --ancres (sans tournoi, donc sans les anciens poids) : chaque run mesure lui-même, à chaque sauvegarde, son
 score contre le modèle de Pgx (ancres.json, même protocole pour toutes les graines). Le score s est converti en
@@ -17,7 +17,7 @@ import re
 import numpy as np
 from scipy import stats
 
-from outils.chemins import TOURNOI
+from outils.chemins import TOURNOI, taches
 
 
 def diff_bootstrap(x, y, B=20000, graine=0):
@@ -45,11 +45,10 @@ def analyse(E, graines, points=("4M", "8M")):
 
 
 def elo_ancres(graines, elo_pgx=538.0):
-    import glob
     E = {}
     for v in ("A", "B"):
         for g in graines:
-            d = sorted(glob.glob(str(TOURNOI.parent / f"**/{v}_b8M_s{g}_gpu/ancres.json"), recursive=True))
+            d = taches(f"{v}_b8M_s{g}_gpu", "ancres.json")
             if not d:
                 continue
             for k, r in json.load(open(d[0]))["ancres"].items():

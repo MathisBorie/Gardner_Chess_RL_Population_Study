@@ -1,8 +1,8 @@
-"""Place les agents A2C sur l'échelle Elo du tournoi principal (4_tournoi_elo/resultats/elo.json), sans le rejouer.
+"""Place les agents A2C sur l'échelle Elo du tournoi principal (tournoi/resultats/elo.json), sans le rejouer.
 
 Le tournoi principal (266 joueurs, 10 GPU sur Modal) est trop cher à refaire. On garde donc ses classements tels quels et
 on ajoute seulement les joueurs A2C :
-  - références, Elo fixé à leur valeur de elo.json : les 16 agents PPO publiés (7_jouer/agents/, de 279 à 607 Elo),
+  - références, Elo fixé à leur valeur de elo.json : les 16 agents PPO publiés (jouer/agents/, de 279 à 607 Elo),
     aléatoire (0) et glouton (232) ; Pgx et minimax2 sont laissés de côté (trop forts pour A2C : peu d'information) ;
   - joueurs libres : chaque run A2C à 1, 2, 4 et 8 M (représentant du run, comme dans le tournoi principal).
 Même protocole de jeu : température 0,5, couleur tirée par Pgx, nulle = ½.
@@ -12,12 +12,11 @@ Phase 2 : des parties en plus réparties au prorata de p(1 − p) sur les paires
 principal). Classement : maximum de vraisemblance Bradley-Terry avec les références fixées, IC 95 % par bootstrap
 paramétrique sur les paires.
 
-    PYTHONPATH=. python 8_a2c/tournoi_a2c.py --runs <dossier des runs A2C> --out 8_a2c/resultats/elo_a2c.json
+    PYTHONPATH=. python resultats_negatifs/a2c/tournoi_a2c.py --runs <dossier des runs A2C> --out resultats_negatifs/a2c/resultats/elo_a2c.json
 
 Si --out existe déjà, ses parties sont reprises (par nom de joueur) : on peut ajouter des runs sans rejouer les anciens.
 """
 import argparse
-import glob
 import json
 import os
 import time
@@ -30,7 +29,7 @@ import numpy as np
 
 from outils import ligue as L
 from outils.agents import catalogue, parametres
-from outils.chemins import ELO
+from outils.chemins import ELO, lister_runs, nom_code
 from outils.matchs import parties
 
 UNITE = 8                                    # parties par « unité » (une entrée d'un lot vmappé)
@@ -40,8 +39,8 @@ BASES = ["aleatoire", "glouton"]
 
 def joueurs_a2c(racine):
     res = []
-    for d in sorted(glob.glob(os.path.join(racine, "*_A2C*_b8M_s*_gpu"))):
-        base = os.path.basename(d).replace("_b8M", "").replace("_gpu", "")
+    for d in lister_runs(racine, "*_A2C*_b8M_s*_gpu"):
+        base = nom_code(d).replace("_b8M", "").replace("_gpu", "")
         for sous, etiquette in POINTS:
             dd = os.path.join(d, sous) if sous else d
             if os.path.exists(os.path.join(dd, "final.pkl")) and os.path.exists(os.path.join(dd, "resume.json")):

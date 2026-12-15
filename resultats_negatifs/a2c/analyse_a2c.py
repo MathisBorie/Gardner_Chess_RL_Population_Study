@@ -1,13 +1,12 @@
 """A2C contre PPO à appariements égaux : tableaux (Markdown) et figures.
 
-    PYTHONPATH=. python3 8_a2c/analyse_a2c.py --runs <dossier des runs A2C> --elo 8_a2c/resultats/elo_a2c.json \
-        --md 8_a2c/analyse_a2c.md --fig 8_a2c/fig
+    PYTHONPATH=. python3 resultats_negatifs/a2c/analyse_a2c.py --runs <dossier des runs A2C> --elo resultats_negatifs/a2c/resultats/elo_a2c.json \
+        --md resultats_negatifs/a2c/analyse_a2c.md --fig resultats_negatifs/a2c/fig
 
-Elo PPO : 4_tournoi_elo/resultats/elo.json (tournoi principal). Elo A2C : placement de 8_a2c/tournoi_a2c.py (mêmes
-Elo de référence). Journaux : runs A2C (Kaggle) et 3_versions_gpu/resultats/modal (PPO).
+Elo PPO : tournoi/resultats/elo.json (tournoi principal). Elo A2C : placement de resultats_negatifs/a2c/tournoi_a2c.py (mêmes
+Elo de référence). Journaux : runs A2C (Kaggle) et ppo/<POPULATION> (PPO).
 """
 import argparse
-import glob
 import json
 import os
 import re
@@ -17,7 +16,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from outils.chemins import ELO, VERSIONS_GPU
+from outils.chemins import ELO, lister_runs, nom_code, taches
 
 VERSIONS = ["A", "B", "C_STAB", "PRINC_SP"]
 BUDGETS = ["1M", "2M", "4M", "8M"]
@@ -92,7 +91,7 @@ def main():
     L += ["", "## Ancres et exploitabilité (représentant à 8 M ; moyenne ± écart-type, n = runs mesurés)", "",
           "| Version | méthode | n | aléatoire | glouton | Pgx seul | exploiteur (score contre l'agent) |", "|---|---|---|---|---|---|---|"]
     def ancres(d):
-        r, n = {}, os.path.basename(d)
+        r, n = {}, nom_code(d)
         f = os.path.join(d, "ancres.json")
         if os.path.exists(f):
             r.update({k: x["score"] for k, x in json.load(open(f))["ancres"].get(n, {}).items()})
@@ -101,10 +100,10 @@ def main():
             r["X"] = json.load(open(f))["score"]
         return r
     for v in VERSIONS:
-        for meth, motif in (("PPO", str(VERSIONS_GPU / "resultats/modal" / f"{v}_b8M_s*_gpu")),
-                            ("A2C", os.path.join(a.runs, f"{v}_A2C_b8M_s*_gpu")),
-                            ("A2C entropie 0,05", os.path.join(a.runs, f"{v}_A2C_ENT_b8M_s*_gpu"))):
-            rs = [ancres(d) for d in sorted(glob.glob(motif))]
+        for meth, dossiers in (("PPO", taches(f"{v}_b8M_s*_gpu", noyau="modal")),
+                               ("A2C", lister_runs(a.runs, f"{v}_A2C_b8M_s*_gpu")),
+                               ("A2C entropie 0,05", lister_runs(a.runs, f"{v}_A2C_ENT_b8M_s*_gpu"))):
+            rs = [ancres(d) for d in dossiers]
             rs = [r for r in rs if r]
             cel = []
             for k in ("aleatoire", "glouton", "pgx", "X"):
@@ -116,9 +115,9 @@ def main():
     L += ["", "## Entropie de la politique (moyenne des apprenants) et parties décisives", "",
           "| Run | entropie à 0,5 M | à 2 M | à 8 M | décisives / finies, dernière itération |", "|---|---|---|---|---|"]
     fig, ax = plt.subplots(1, 2, figsize=(11, 4))
-    for d, coul, lab in [(x, ROUGE, "A2C") for x in sorted(glob.glob(os.path.join(a.runs, "*_A2C_b8M_s*_gpu")))] + \
-                        [(x, "#e08e0b", "A2C entropie 0,05") for x in sorted(glob.glob(os.path.join(a.runs, "*_A2C_ENT_b8M_s*_gpu")))] + \
-                        [(x, BLEU, "PPO") for v in VERSIONS for x in sorted(glob.glob(str(VERSIONS_GPU / "resultats/modal" / f"{v}_b8M_s*_gpu")))]:
+    for d, coul, lab in [(x, ROUGE, "A2C") for x in lister_runs(a.runs, "*_A2C_b8M_s*_gpu")] + \
+                        [(x, "#e08e0b", "A2C entropie 0,05") for x in lister_runs(a.runs, "*_A2C_ENT_b8M_s*_gpu")] + \
+                        [(x, BLEU, "PPO") for v in VERSIONS for x in taches(f"{v}_b8M_s*_gpu", noyau="modal")]:
         if not os.path.exists(os.path.join(d, "journal.jsonl")):
             continue
         it, ev = journal(d)
@@ -129,7 +128,7 @@ def main():
             ax[1].plot(ev[:, 0] / 1e6, ev[:, 1], color=coul, alpha=0.35, lw=1, label=lab)
         if lab.startswith("A2C"):
             e_at = lambda c: it[np.argmin(np.abs(it[:, 0] - c)), 1]
-            L.append(f"| {os.path.basename(d).replace('_b8M', '').replace('_gpu', '')} | {e_at(5e5):.2f} | {e_at(2e6):.2f} | "
+            L.append(f"| {nom_code(d).replace('_b8M', '').replace('_gpu', '')} | {e_at(5e5):.2f} | {e_at(2e6):.2f} | "
                      f"{e_at(8e6):.2f} | {int(it[-1, 2])} / {int(it[-1, 3])} |")
     for k, t in enumerate(("Entropie de la politique", "Score contre glouton (128 parties, T = 0,5)")):
         ax[k].set_xlabel("demi-coups simulés (M)"); ax[k].set_title(t, fontsize=10)

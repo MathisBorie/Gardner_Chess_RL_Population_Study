@@ -2,11 +2,9 @@
 
     python3 rapport/figures.py          # écrit rapport/fig/*.pdf et rapport/tableaux.tex
 
-Données : experiences/runs_kaggle (journaux d'entraînement GPU, tournois Elo).
+Données : ppo/, alphazero/ (journaux d'entraînement GPU), tournoi/resultats (tournois Elo) ; voir outils/chemins.py.
 """
-import glob
 import json
-import pathlib
 import re
 
 import matplotlib
@@ -14,8 +12,9 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-RACINE = pathlib.Path(__file__).resolve().parents[1]
-RUNS = RACINE / "experiences" / "runs_kaggle"
+from outils.chemins import CAMPAGNE_CPU, RACINE, TOURNOI, taches  # noqa: E402
+from outils.noms import NOM  # noqa: E402
+
 FIG = RACINE / "rapport" / "fig"
 FIG.mkdir(parents=True, exist_ok=True)
 
@@ -28,12 +27,6 @@ plt.rcParams.update({
 VERSIONS = ["A", "B", "C", "C_STAB", "PRINC", "PRINCN", "PRINC2", "PRINC_SP", "PRINC_AIDES"]
 COUL = {"A": "#1f5aa6", "B": "#e07b00", "C": "#c0392b", "C_STAB": "#2e9a52", "PRINC": "#6c3fa0",
         "PRINCN": "#1a9e9e", "PRINC2": "#8c564b", "PRINC_SP": "#d64f9a", "PRINC_AIDES": "#7f7f7f"}
-NOM = {"A": "SP", "B": "SP_SAUV", "C": "POP", "C_STAB": "POP_STAB", "PRINC": "AIDES", "PRINCN": "AIDES_NEUFS",
-       "PRINC2": "AIDES_2", "PRINC_SP": "AIDES_SP", "PRINC_AIDES": "AIDES_SEULS",
-       # essais préliminaires
-       "B50": "SP_SAUV50", "BPFSP": "SP_SAUV_PFSP", "AZ": "SP_PGX", "BAZ": "SP_SAUV_PGX", "C_MB": "POP_MB",
-       "C_PBT": "POP_PBT", "C_ADAPT": "POP_ADAPT", "C_MOY": "POP_MOY", "C_EMA": "POP_EMA", "C_STAB_SM": "POP_STAB_SM",
-       "CENT": "POP_ENT", "PRINCMIX": "AIDES_MIX"}
 N = lambda v: NOM.get(v, v)
 TEX = {v: N(v).replace("_", r"\_") for v in VERSIONS}
 GRAINES = range(5)
@@ -50,7 +43,7 @@ def tracer_base(ax, B, noms=("glouton", "pgx", "minimax2"), x=1.02):
 
 # ------------------------------------------------------------------ données
 def elo(fichier):
-    e = json.loads((RUNS / "tournoi" / fichier).read_text())
+    e = json.loads((TOURNOI / "resultats" / fichier).read_text())
     return {n: dict(elo=e["elo"][k], bas=e["bas"][k], haut=e["haut"][k]) for k, n in enumerate(e["noms"])}, \
         int(sum(e["parties"]) // 2), len(e["noms"])
 
@@ -58,9 +51,9 @@ def elo(fichier):
 E, NB_PARTIES, NB_JOUEURS = elo("elo.json")
 EAZ, NB_PARTIES_AZ, NB_JOUEURS_AZ = elo("elo_avec_az.json")
 EF, NB_PARTIES_F, NB_JOUEURS_F = elo("elo_fusion.json")   # les deux tournois réunis
-# + runs AlphaZero placés après coup sur la même échelle (experiences/placer_az_mb.py)
+# + runs AlphaZero placés après coup sur la même échelle (tournoi/placer_az_mb.py)
 EF.update({n: dict(elo=x, bas=np.nan, haut=np.nan) for n, x in
-           json.loads((RUNS / "tournoi" / "elo_az_mb.json").read_text()).items() if n not in EF})
+           json.loads((TOURNOI / "resultats" / "elo_az_mb.json").read_text()).items() if n not in EF})
 BASES = {b: E[b]["elo"] for b in ["aleatoire", "glouton", "minimax2", "pgx", "pgx_mcts8", "pgx_mcts32"]}
 
 
@@ -69,7 +62,7 @@ def elos(v, point="8M", suf="", T=E):
 
 
 def dossier(v, s):
-    return glob.glob(str(RUNS / "*" / f"{v}_b8M_s{s}_gpu"))[0]
+    return taches(f"{v}_b8M_s{s}_gpu")[0]
 
 
 def courbe_glouton(v, s, agent=None):
@@ -289,7 +282,7 @@ if __name__ == "__main__":
 
 # ------------------------------------------------------------------ taux de victoire bruts (parties du tournoi)
 def taux_bruts():
-    R = json.loads((RUNS / "tournoi" / "resultats.json").read_text())
+    R = json.loads((TOURNOI / "resultats" / "resultats.json").read_text())
     noms = R["noms"]
     idx = {n: k for k, n in enumerate(noms)}
     tot = {}
@@ -342,7 +335,7 @@ DESC_CPU = {
 
 
 def tableau_cpu():
-    b = json.loads((RACINE / "experiences" / "kaggle" / "bilan.json").read_text())
+    b = json.loads((CAMPAGNE_CPU / "resultats" / "bilan.json").read_text())
     g = {}
     for v in b.values():
         if v["budget"] == 6e6 and v["var"] in DESC_CPU:
@@ -383,7 +376,7 @@ def fig_plateau():
 
 
 def cpu(var):
-    b = json.loads((RACINE / "experiences" / "kaggle" / "bilan.json").read_text())
+    b = json.loads((CAMPAGNE_CPU / "resultats" / "bilan.json").read_text())
     R = [v for v in b.values() if v["budget"] == 6e6 and v["var"] == var]
     return {k: 100 * np.mean([v[k] for v in R]) for k in ["glouton", "pgx"]}, len(R)
 

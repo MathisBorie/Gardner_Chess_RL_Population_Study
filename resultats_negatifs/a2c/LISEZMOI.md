@@ -1,4 +1,4 @@
-# 8_a2c : un deuxième algorithme sans recherche, A2C
+# resultats_negatifs/a2c : un deuxième algorithme sans recherche, A2C
 
 PPO (parties 3 à 5) et AlphaZero (partie 6) ne suffisent pas à dire si nos conclusions tiennent à PPO ou au problème.
 On ajoute donc **A2C** (Advantage Actor-Critic synchrone, Mnih et al. 2016), un gradient de politique sans recherche,
@@ -39,9 +39,9 @@ n'est pas encore poussée.
 
 ## Après la campagne
 
-Décompresser les deux zips dans `8_a2c/resultats/` (dossiers `<VAR>_b8M_s<g>_gpu`, même format que
-`3_versions_gpu/resultats/modal/`). `liste_reseaux` de `outils/tournoi_elo.py` prend tout dossier `*_b8M_s*_gpu` du
-dossier qu'on lui donne (seuls les `_AZ_` sont exclus) : il suffira de lui passer aussi `8_a2c/resultats/` pour placer
+Décompresser les deux zips dans `resultats_negatifs/a2c/resultats/` (dossiers `<VAR>_b8M_s<g>_gpu`, même format que
+`ppo/<POPULATION>/`). `liste_reseaux` de `outils/tournoi_elo.py` prend tout dossier `*_b8M_s*_gpu` du
+dossier qu'on lui donne (seuls les `_AZ_` sont exclus) : il suffira de lui passer aussi `resultats_negatifs/a2c/resultats/` pour placer
 les agents A2C sur la même échelle Elo que les agents PPO.
 
 ## Résultats (40 runs : 4 versions × 5 graines, A2C et A2C entropie 0,05)
@@ -50,7 +50,7 @@ Classement de référence : **`resultats/elo_final.json`**, tournoi complet sur 
 « fini+complement », 634 joueurs) : les A2C y jouent contre tous les joueurs, PPO compris, avec le même moteur et les
 mêmes règles que PPO. Tableaux : `analyse_a2c.md` ; figures : `fig/a2c_elo_budget.png`, `fig/a2c_entropie_glouton.png` ;
 journaux et mesures des runs : `resultats/runs/`.
-(`PYTHONPATH=. python3 8_a2c/analyse_a2c.py --runs <runs> --elo 8_a2c/resultats/elo_final.json --ppo 8_a2c/resultats/elo_final.json --md 8_a2c/analyse_a2c.md --fig 8_a2c/fig`)
+(`PYTHONPATH=. python3 resultats_negatifs/a2c/analyse_a2c.py --runs <runs> --elo resultats_negatifs/a2c/resultats/elo_final.json --ppo resultats_negatifs/a2c/resultats/elo_final.json --md resultats_negatifs/a2c/analyse_a2c.md --fig resultats_negatifs/a2c/fig`)
 
 Elo moyen à 8 M (5 graines), tournoi complet :
 
@@ -96,13 +96,13 @@ joueurs faibles, est cohérent avec leurs scores contre l'aléatoire ; c'est lui
 * Entraînement et mesures contre les ancres : identiques (même commande `outils.ligue`, mêmes réglages).
 * Tournoi : même moteur (`outils/tournoi_elo.py`, `tournoi_complement`). Les poids A2C envoyés au tournoi sont le
   représentant seul de chaque point, en float16 (`poids_a2c_tournoi.zip`), comme les agents PPO publiés.
-* Attention : `elo_final.json` n'est pas sur la même échelle que `4_tournoi_elo/resultats/elo.json` utilisé par le
+* Attention : `elo_final.json` n'est pas sur la même échelle que `tournoi/resultats/elo.json` utilisé par le
   rapport actuel (voir ci-dessous).
 
 ## Points à régler avant de citer ces chiffres dans le rapport
 
 * **Deux échelles Elo différentes.** `elo_final.json` est `elo_az2.json` + complément (les 344 joueurs d'`elo_az2` y
-  sont, écart moyen −2 Elo), et non `4_tournoi_elo/resultats/elo.json` + complément. 81 joueurs d'`elo.json` n'y sont
+  sont, écart moyen −2 Elo), et non `tournoi/resultats/elo.json` + complément. 81 joueurs d'`elo.json` n'y sont
   plus (les réseaux + MCTS M8x8, M16x8, M32x16, M32x8 et `pgx_mcts32`), remplacés par des joueurs +MCTS8. Sur les 185
   joueurs communs, l'échelle a bougé : PPO à 8 M −50 Elo en moyenne (jusqu'à −91), Pgx 558 → 471, minimax2 612 → 577,
   Pgx + MCTS 8 751 → 674, glouton 232 → 247. Les tableaux du rapport (tirés d'`elo.json`) et ceux-ci ne doivent pas
